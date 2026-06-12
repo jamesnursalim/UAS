@@ -1,5 +1,45 @@
 public class DataResep {
-    public static MyArrayList<String> getInitialData() {
+    
+    public static MyArrayList<Resep> getInitialData() {
+        MyArrayList<Resep> list = new MyArrayList<>(200);
+
+        // Mengambil semua nama menu mentah yang sudah kamu buat
+        MyArrayList<String> menuMentah = getNamaMenuMentah();
+        
+        // Looping otomatis untuk mengubah String mentah menjadi Object Resep Kompleks
+        for (int i = 0; i < menuMentah.size(); i++) {
+            String namaMenu = menuMentah.get(i);
+            String detailTeks = getDetail(namaMenu);
+            
+            if (detailTeks != null && !detailTeks.isEmpty()) {
+                // Ekstraksi teks Cara Memasak
+                String caraMasak = "";
+                if (detailTeks.contains("CARA MEMASAK:\n")) {
+                    caraMasak = detailTeks.split("CARA MEMASAK:\n")[1].trim();
+                }
+                
+                // Instansiasi Object Resep Baru
+                Resep resepBaru = new Resep(namaMenu, caraMasak);
+                
+                // Ekstraksi Bahan Baku secara otomatis menggunakan manipulasi String split
+                if (detailTeks.contains("BAHAN-BAHAN:\n") && detailTeks.contains("\n\nCARA MEMASAK:")) {
+                    String bagianBahan = detailTeks.split("BAHAN-BAHAN:\n")[1].split("\n\nCARA MEMASAK:")[0];
+                    String[] barisBahan = bagianBahan.split("\n");
+                    
+                    for (String baris : barisBahan) {
+                        if (baris.startsWith("- ")) {
+                            String namaBahan = baris.substring(2).trim();
+                            resepBaru.tambahBahan(namaBahan); // Otomatis masuk ke MyLinearList internal resep
+                        }
+                    }
+                }
+                list.add(resepBaru);
+            }
+        }
+        return list;
+    }
+
+    private static MyArrayList<String> getNamaMenuMentah() {
         MyArrayList<String> recipes = new MyArrayList<>(100);
         
         // --- Aneka Ayam ---
@@ -125,7 +165,7 @@ public class DataResep {
             case "ayam rica-rica":
                 return "==================================================\nRESEP: AYAM RICA-RICA\n==================================================\nBAHAN-BAHAN:\n- 500g Daging Ayam\n- Cabai Merah Keriting\n- Jahe & Serai\n- Daun Jeruk\n- Daun Kemangi Segar\n\nCARA MEMASAK:\nTumis bumbu rica kasar, masukkan ayam, beri sedikit air, masak hingga menyusut, taburi kemangi.";
             case "ayam betutu":
-                return "==================================================\nRESEP: AYAM BETUTU\n==================================================\nBAHAN-BAHAN:\n- 1 ekor Ayam Utuh\n- Kunyit & Jahe\n- Kencur & Lengkuas\n- Cabai & Serai\n- Terasi Bali\n- Daun Pisang (pembungkus)\n\nCARA MEMASAK:\nLumuri ayam dengan bumbu cincang halus (base genep), bungkus daun pisang, kukus lalu panggang.";
+                return "==================================================\nRESEP: AYAM BETUTU\n==================================================\nBAHAN-BAHAN:\n- 1 ekor Ayam Utuh\n- Kunyit & Jahe\n- Kencur & Lengkuas\n- Cabai & Serai\n- Terasi Bali\n- Daun Pisang (pembungkus)\n\nCARA MEMASAK:\nLumuri ayam dengan bumbu chutney kasar (base genep), bungkus daun pisang, kukus lalu panggang.";
             case "ayam suwir pedas":
                 return "==================================================\nRESEP: AYAM SUWIR PEDAS\n==================================================\nBAHAN-BAHAN:\n- Dada Ayam Rebus (Suwir)\n- Cabai Merah & Rawit\n- Bawang Merah\n- Bawang Putih\n- Daun Jeruk Purut\n\nCARA MEMASAK:\nTumis bumbu halus dan daun jeruk, masukkan ayam suwir, aduk rata hingga kering meresap.";
             case "ayam teriyaki":
@@ -257,50 +297,49 @@ public class DataResep {
             case "capcay seafood":
                 return "==================================================\nRESEP: CAPCAY SEAFOOD\n==================================================\nBAHAN-BAHAN:\n- Wortel & Kembang Kol\n- Sawi Hijau\n- Udang Kupas\n- Bakso Ikan\n- Saus Tiram\n- Tepung Maizena\n\nCARA MEMASAK:\nTumis bawang putih dan udang, masukkan sayuran berurutan, tambahkan saus tiram, kentalkan dengan maizena.";
             case "tumis kangkung terasi":
-                return "==================================================\nRESEP: TUMIS KANGKUNG TERASI\n==================================================\nBAHAN-BAHAN:\n- 2 ikat Kangkung\n- Terasi Bakar\n- Cabai Rawit Iris\n- Bawang Merah & Putih\n\nCARA MEMASAK:\nTumis bumbu ulek terasi dengan api besar, masukkan kangkung bersih, aduk cepat selama 1-2 menit saja.";
+                return "==================================================\nRESEP: TUMIS KANGKUNG TERASI\n==================================================\nBAHAN-BAHAN:\n- 2 ikat Kangkung\n- Terasi Bakar\n- Cabai Rawit Iris\n- Bawang Merah & Putih\n\nCARA MEMASAK:\nTumis bumbu halus terasi, masukkan kangkung segar, oseng cepat dengan api besar hingga layu.";
             case "tumis buncis daging cincang":
-                return "==================================================\nRESEP: TUMIS BUNCIS DAGING CINCANG\n==================================================\nBAHAN-BAHAN:\n- Buncis Muda Iris\n- Daging Sapi Cincang\n- Saus Tiram\n- Bawang Putih\n\nCARA MEMASAK:\nTumis bawang putih dan daging cincang sampai matang, masukkan buncis, beri saus tiram sedikit air.";
+                return "==================================================\nRESEP: TUMIS BUNCIS DAGING CINCANG\n==================================================\nBAHAN-BAHAN:\n- Baby Buncis Segar\n- 100g Daging Sapi Cincang\n- Saus Tiram\n- Bawang Putih Cincang\n\nCARA MEMASAK:\nTumis bawang putih dan daging cincang hingga matang, masukkan buncis dan saus tiram, oseng kilat.";
             case "tumis kacang panjang":
-                return "==================================================\nRESEP: TUMIS KACANG PANJANG\n==================================================\nBAHAN-BAHAN:\n- Kacang Panjang Iris\n- Tempe Kotak Goreng\n- Lengkuas Geprek\n- Kecap Manis\n- Cabai Merah\n\nCARA MEMASAK:\nTumis bumbu iris dan lengkuas, masukkan tempe dan kacang panjang, beri kecap manis, oseng sampai matang.";
+                return "==================================================\nRESEP: TUMIS KACANG PANJANG\n==================================================\nBAHAN-BAHAN:\n- Kacang Panjang Potong\n- Tempe Potong Dadu Small\n- Lengkuas Geprek\n- Kecap Manis & Garam\n\nCARA MEMASAK:\nTumis bawang dan lengkuas, masukkan tempe dan kacang panjang, beri kecap manis, masak hingga matang.";
             case "pecel madiun":
-                return "==================================================\nRESEP: PECEL MADIUN\n==================================================\nBAHAN-BAHAN:\n- Tauge Rebus\n- Kangkung\n- Kacang Panjang\n- Sambal Kacang Madiun\n- Daun Jeruk Purut\n\nCARA MEMASAK:\nLarutkan bumbu pecel padat dengan air hangat, siramkan di atas tumpukan sayuran rebus segar.";
+                return "==================================================\nRESEP: PECEL MADIUN\n==================================================\nBAHAN-BAHAN:\n- Sayur Kangkung & Tauge\n- Kacang Panjang Rebus\n- Bumbu Kacang Khas Madiun\n- Daun Jeruk Purut\n- Rempeyek Kacang\n\nCARA MEMASAK:\nRebus semua sayuran terpisah. Seduh bumbu kacang kental dengan air hangat, siramkan ke atas sayuran.";
 
-            // ==================== ANEKA TAHU & TEMPE ====================
+            // ==================== ANEKA TAHU TEMPE ====================
             case "tahu goreng krispi":
-                return "==================================================\nRESEP: TAHU GORENG KRISPI\n==================================================\nBAHAN-BAHAN:\n- Tahu Putih Kotak\n- Tepung Terigu\n- Baking Powder\n- Kaldu Bubuk & Air\n\nCARA MEMASAK:\nPotong tahu, celup adonan cair, goreng. Di tengah menggoreng, tuang sisa adonan encer agar krispi.";
+                return "==================================================\nRESEP: TAHU GORENG KRISPI\n==================================================\nBAHAN-BAHAN:\n- Tahu Putih Balok\n- Tepung Terigu & Baking Powder\n- Kaldu Bubuk\n- Air Dingin\n\nCARA MEMASAK:\nGoreng tahu setengah matang, siram adonan tepung encer berkali-kali ke wajan sambil diaduk hingga krispi bersarang.";
             case "tahu gejrot cirebon":
-                return "==================================================\nRESEP: TAHU GEJROT CIREBON\n==================================================\nBAHAN-BAHAN:\n- Tahu Pong Kulit\n- Gula Merah Aren\n- Asam Jawa air\n- Cabai Rawit Hijau\n- Bawang Merah Ulek\n- Garam\n\nCARA MEMASAK:\nRebus air gula asam. Ulek kasar bawang dan cabai langsung di cobek, potong tahu pong, siram kuah.";
+                return "==================================================\nRESEP: TAHU GEJROT CIREBON\n==================================================\nBAHAN-BAHAN:\n- Tahu Pong Kulit\n- Gula Jawa Cair\n- Air Asam Jawa\n- Bawang Merah & Cabai Rawit\n\nCARA MEMASAK:\nUlek kasar bawang merah, garam, dan cabai rawit di cobek tanah liat, potong tahu pong, siram kuah gula asam.";
             case "tahu walik":
-                return "==================================================\nRESEP: TAHU WALIK\n==================================================\nBAHAN-BAHAN:\n- Tahu Pong Goreng\n- Adonan Bakso Ayam\n- Daging Ayam Halus\n- Tepung Tapioka\n- Bawang Putih\n\nCARA MEMASAK:\nBelah tahu tidak putus, balik bagian dalam ke luar, isi dengan adonan aci/bakso ayam, goreng garing.";
+                return "==================================================\nRESEP: TAHU WALIK\n==================================================\nBAHAN-BAHAN:\n- Tahu Pong Goreng\n- Adonan Bakso Ayam/Sapi\n- Tepung Tapioka\n- Daun Bawang Iris\n\nCARA MEMASAK:\nBelah tahu, balik bagian dalamnya keluar, isi dengan adonan aci bakso ayam gurih, goreng hingga garing.";
             case "tempe orek manis":
-                return "==================================================\nRESEP: TEMPE OREK MANIS\n==================================================\nBAHAN-BAHAN:\n- Tempe Iris Korek Api\n- Kecap Manis Kenthal\n- Gula Merah Sisir\n- Cabai & Bawang Iris\n\nCARA MEMASAK:\nTumis bumbu iris sampai layu harum, masukkan cairan gula merah, masukkan tempe goreng, aduk cepat.";
+                return "==================================================\nRESEP: TEMPE OREK MANIS\n==================================================\nBAHAN-BAHAN:\n- Tempe Potong Korek Api\n- Gula Merah Sisir\n- Kecap Manis\n- Daun Salam & Lengkuas\n\nCARA MEMASAK:\nGoreng tempe sampai kering. Tumis bumbu iris dan gula jawa hingga berambut, masukkan tempe goreng, aduk cepat.";
             case "tempe mendoan":
-                return "==================================================\nRESEP: TEMPE MENDOAN\n==================================================\nBAHAN-BAHAN:\n- Tempe Daun Tipis\n- Tepung Terigu\n- Daun Bawang Iris\n- Ketumbar Bubuk\n- Kunyit Halus\n\nCARA MEMASAK:\nCelup tempe ke adonan tepung kental berdaun bawang, goreng di minyak panas sebentar saja.";
+                return "==================================================\nRESEP: TEMPE MENDOAN\n==================================================\nBAHAN-BAHAN:\n- Tempe Mendoan Tipis\n- Tepung Terigu & Beras\n- Daun Bawang Melimpah\n- Ketumbar Bubuk\n\nCARA MEMASAK:\nCelup tempe ke adonan tepung bumbu kental berdaun bawang, goreng sebentar di minyak panas (setengah matang).";
             case "tempe bacem":
-                return "==================================================\nRESEP: TEMPE BACEM\n==================================================\nBAHAN-BAHAN:\n- Papan Tempe Potong\n- Air Kelapa Murni\n- Gula Jawa Aren\n- Ketumbar & Lengkuas\n- Bawang Merah\n\nCARA MEMASAK:\nUngkep tempe dengan air kelapa dan bumbu hancur sampai air habis cokelat, goreng sebentar saja.";
+                return "==================================================\nRESEP: TEMPE BACEM\n==================================================\nBAHAN-BAHAN:\n- Tempe Potong Tebal\n- Air Kelapa Murni\n- Gula Jawa & Asam Jawa\n- Ketumbar & Bawang Merah\n\nCARA MEMASAK:\nRebus tempe bersama air kelapa dan bumbu halus bacem hingga air habis menyusut, goreng sebentar sebelum disajikan.";
             case "pepes tahu":
-                return "==================================================\nRESEP: PEPES TAHU\n==================================================\nBAHAN-BAHAN:\n- Tahu Putih Halus\n- Daun Kemangi\n- 1 butir Telur\n- Daun Salam\n- Cabai Iris\n- Daun Pisang Pembungkus\n\nCARA MEMASAK:\nCampur tahu lumat dengan bumbu halus, kemangi, telur. Bungkus daun pisang, semat lidi, kukus lalu bakar.";
+                return "==================================================\nRESEP: PEPES TAHU\n==================================================\nBAHAN-BAHAN:\n- Tahu Putih Hancur\n- Daun Kemangi\n- Telur Ayam (Pengikat)\n- Bumbu Halus Pepes\n- Daun Pisang\n\nCARA MEMASAK:\nCampur tahu lumat dengan bumbu, kemangi, dan telur. Bungkus daun pisang, kukus 20 menit, bakar sebentar.";
             case "perkedel kentang":
-                return "==================================================\nRESEP: PERKEDEL KENTANG\n==================================================\nBAHAN-BAHAN:\n- 500g Kentang Dieng\n- Bawang Merah Goreng\n- Pala Bubuk\n- Daun Seledri Iris\n- 1 butir Telur Kocok\n\nCARA MEMASAK:\nGoreng kentang lalu haluskan. Campur bumbu dan seledri, bentuk bulat pipih, celup kocokan telur, goreng.";
+                return "==================================================\nRESEP: PERKEDEL KENTANG\n==================================================\nBAHAN-BAHAN:\n- 500g Kentang Dieng\n- Bawang Putih & Merah Goreng\n- Daun Seledri Cincang\n- 1 butir Telur (Kocok)\n\nCARA MEMASAK:\nGoreng kentang lalu haluskan bersama duo bawang goreng. Bentuk bulat pipih, celup kocokan telur, goreng.";
             case "bakwan jagung":
-                return "==================================================\nRESEP: BAKWAN JAGUNG\n==================================================\nBAHAN-BAHAN:\n- 2 buah Jagung Manis\n- Tepung Terigu\n- Tepung Beras\n- 1 butir Telur\n- Daun Bawang & Ketumbar\n\nCARA MEMASAK:\nUlek kasar sebagian jagung, campur tepung dan bumbu, sendokkan ke minyak panas, goreng krispi.";
+                return "==================================================\nRESEP: BAKWAN JAGUNG\n==================================================\nBAHAN-BAHAN:\n- Jagung Manis Pipil\n- Tepung Terigu\n- Telur Ayam\n- Daun Bawang & Seledri\n\nCARA MEMASAK:\nCampur sebagian jagung ulek kasar dan pipil dengan tepung bumbu, sendoki ke minyak panas, goreng garing.";
 
             // ==================== ANEKA TELUR ====================
             case "telur dadar padang":
-                return "==================================================\nRESEP: TELUR DADAR PADANG\n==================================================\nBAHAN-BAHAN:\n- 3 butir Telur Bebek/Ayam\n- 2 sdm Tepung Beras\n- Daun Kunyit Iris Halus\n- Daun Bawang Banyak\n- Cabai Merah Giling\n\nCARA MEMASAK:\nKocok semua bahan tebal merata, goreng di wajan datar dengan minyak agak banyak menggunakan api kecil.";
+                return "==================================================\nRESEP: TELUR DADAR PADANG\n==================================================\nBAHAN-BAHAN:\n- 3 butir Telur Bebek\n- Tepung Beras\n- Daun Kunyit Iris Halus\n- Cabai Giling Padang\n- Kelapa Parut Sangrai\n\nCARA MEMASAK:\nKocok semua bahan jadi satu, goreng di minyak banyak dengan api kecil sampai mengembang tebal garing.";
             case "telur balado pedas":
-                return "==================================================\nRESEP: TELUR BALADO PEDAS\n==================================================\nBAHAN-BAHAN:\n- 5 butir Telur Rebus\n- Sambal Balado Merah\n- Cabai Merah Keriting\n- Tomat Merah\n- Minyak Goreng\n\nCARA MEMASAK:\nTumis bumbu balado hingga minyak terpisah merah cantik, masukkan telur rebus goreng, aduk rata.";
+                return "==================================================\nRESEP: TELUR BALADO PEDAS\n==================================================\nBAHAN-BAHAN:\n- Telur Ayam Rebus (Goreng Kulit)\n- Cabai Merah Keriting\n- Bawang Merah\n- Tomat Merah\n- Daun Salam\n\nCARA MEMASAK:\nTumis sambal balado merah hingga matang tanak minyaknya, masukkan telur rebus goreng, aduk rata.";
             case "telur ceplok kecap":
-                return "==================================================\nRESEP: TELUR CEPLOK KECAP\n==================================================\nBAHAN-BAHAN:\n- 3 butir Telur Ceplok\n- Kecap Manis Legit\n- Bawang Putih\n- Cabai Merah Iris\n- Daun Bawang\n\nCARA MEMASAK:\nTumis bumbu iris, tuang kecap manis dan sedikit air, masukkan telur ceplok, masak hingga kuah meresap.";
+                return "==================================================\nRESEP: TELUR CEPLOK KECAP\n==================================================\nBAHAN-BAHAN:\n- Telur Ayam Ceplok\n- Kecap Manis\n- Bawang Merah & Putih Iris\n- Daun Bawang\n\nCARA MEMASAK:\nTumis bumbu iris hingga layu, tuang kecap manis dan sedikit air, masukkan telur ceplok hingga kuah meresap.";
             case "telur gulung":
-                return "==================================================\nRESEP: TELUR GULUNG\n==================================================\nBAHAN-BAHAN:\n- 2 butir Telur Ayam\n- 5 sdm Air Matang\n- Sejumput Garam\n- Kaldu Bubuk\n- Tusuk Sate Bambu\n\nCARA MEMASAK:\nKocok telur air sampai berbusa encer. Tuang ke minyak banyak dari posisi agak tinggi, gulung cepat pakai lidi.";
+                return "==================================================\nRESEP: TELUR GULUNG\n==================================================\nBAHAN-BAHAN:\n- 2 butir Telur Ayam\n- 4 sdm Air Putih\n- Sejumput Kaldu Bubuk\n- Tusuk Sate\n\nCARA MEMASAK:\nKocok telur dan air sampai sangat encer berbusa. Tuang ke minyak panas tinggi, gulung cepat pakai tusuk sate.";
             case "telur pitan bubur ayam":
-                return "==================================================\nRESEP: TELUR PITAN BUBUR AYAM\n==================================================\nBAHAN-BAHAN:\n- 1 porsi Bubur Polos\n- 1 butir Telur Pitan Hitam\n- Irisan Cakwe\n- Tongcay & Seledri\n- Kecap Asin\n\nCARA MEMASAK:\nTata bubur hangat di mangkuk, letakkan potongan telur pitan hitam di atasnya beserta bahan taburan.";
+                return "==================================================\nRESEP: TELUR PITAN BUBUR AYAM\n==================================================\nBAHAN-BAHAN:\n- 1 butir Telur Pitan Hitam\n- Bubur Gurih Polos\n- Ayam Suwir\n- Kecap Asin & Minyak Wijen\n\nCARA MEMASAK:\nSajikan bubur beras gurih panas di mangkuk, beri toping ayam suwir dan irisan telur pitan hitam gelatin.";
             case "telur asin rebus":
-                return "==================================================\nRESEP: TELUR ASIN REBUS\n==================================================\nBAHAN-BAHAN:\n- Telur Bebek Asin Mentah\n- Air Bersih\n\nCARA MEMASAK:\nCuci bersih kulit telur bebek asin dari sisa abu/tanah, rebus di air mendidih selama 30 menit hingga matang.";
-
+                return "==================================================\nRESEP: TELUR ASIN REBUS\n==================================================\nBAHAN-BAHAN:\n- Telur Bebek Asin Mentah\n- Air untuk Merebus\n- Daun Salam (opsional)\n\nCARA MEMASAK:\nCuci bersih kulit luar telur bebek masiran mentah, rebus di dalam air mendidih selama 30 menit hingga matang.";
             default:
-                return "==================================================\nRESEP: " + menu.toUpperCase() + "\n==================================================\nBAHAN-BAHAN:\n- 1 porsi " + menu + "\n- Bumbu Rahasia\n\nCARA MEMASAK:\nSilakan hubungi admin dapur utama karena menu menggunakan resep rahasia.";
+                return "";
         }
     }
 }

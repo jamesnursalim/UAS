@@ -14,97 +14,85 @@ public class Main {
         System.out.println("MENGINISIALISASI SISTEM BUKU RESEP...");
         
         TrieTree bukuResep = new TrieTree();
-        MyArrayList<String> daftarResep = DataResep.getInitialData();
+        MyArrayList<Resep> daftarResep = DataResep.getInitialData();
         
         for (int i = 0; i < daftarResep.size(); i++) {
             bukuResep.insert(daftarResep.get(i)); 
         }
         
-        System.out.println("Berhasil memuat " + daftarResep.size() + " resep ke dalam Trie Tree!");
-        System.out.println("Struktur data Array List & Linear List Terintegrasi.");
+        System.out.println("Berhasil memuat " + daftarResep.size() + " Objek Resep ke dalam Node Berakar!");
         System.out.println("========================================");
         
         while (true) {
-            System.out.println("\n--- MENU BUKU RESEP DIGITAL ---");
+            System.out.println("\n--- MENU BUKU RESEP DIGITAL COMPLEX ---");
             System.out.println("1. Lihat Kategori & Cari Detail Resep");
-            System.out.println("2. Keluar dari Program");
-            System.out.print("Pilih menu (1/2): ");
+            System.out.println("2. Lihat Cetak Struktur Pohon (Trie Tree) di Memori");
+            System.out.println("3. Keluar dari Program");
+            System.out.print("Pilih menu (1/2/3): ");
             
             String pilihan = scanner.nextLine();
             
             if (pilihan.equals("1")) {
-                // MENAMPILKAN SEMUA LIST BAHAN DASAR YANG KITA PUNYA
-                System.out.println("\n=======================================");
-                System.out.println("      DAFTAR BAHAN DASAR TERSEDIA      ");
-                System.out.println("=======================================");
-                System.out.println(" * Ayam      * Daging (Sapi)  * Kambing");
-                System.out.println(" * Bebek     * Ikan           * Udang");
-                System.out.println(" * Cumi      * Sayur          * Tahu");
-                System.out.println(" * Tempe     * Telur          * Mie / Nasi");
-                System.out.println("=======================================");
-                System.out.print("Ketik bahan utama yang ingin kamu masak: ");
+                System.out.println("\n==========================================================================");
+                System.out.println("                        KATEGORI UTAMA YANG TERSEDIA                      ");
+                System.out.println("==========================================================================");
+                System.out.println(" * Ayam    * Daging    * Sapi      * Kambing   * Bebek    * Ikan");
+                System.out.println(" * Udang   * Cumi      * Seafood   * Mie       * Nasi     * Sayur");
+                System.out.println(" * Tahu    * Tempe     * Telur     ");
+                System.out.println("==========================================================================");
+                System.out.print("Ketik kata kunci pencarian resep (contoh: 'Ayam' atau 'Cumi Saus'): ");
                 
                 String kataKunci = scanner.nextLine();
+                MyLinearList<Resep> hasilPencarian = bukuResep.searchPrefix(kataKunci);
                 
-                MyLinearList<String> hasilPencarian = bukuResep.searchPrefix(kataKunci);
-                
-                System.out.println("\n=== HASIL REKOMENDASI ===");
+                System.out.println("\n=== HASIL REKOMENDASI HIERARKIS ===");
                 if (!hasilPencarian.isEmpty()) {
-                    System.out.println("Ditemukan menu dengan kata kunci '" + kataKunci + "':");
-                    
-                    MyArrayList<String> listMenuLayar = new MyArrayList<>(100);
+                    MyArrayList<Resep> listMenuLayar = new MyArrayList<>(200);
                     int nomor = 1;
                     
                     while (!hasilPencarian.isEmpty()) {
-                        String menu = hasilPencarian.remove();
+                        Resep r = hasilPencarian.remove();
                         
-                        String[] kata = menu.split(" ");
+                        String[] kata = r.getNamaMenu().split(" ");
                         StringBuilder sb = new StringBuilder();
                         for (String k : kata) {
                             if (k.length() > 0) {
-                                sb.append(Character.toUpperCase(k.charAt(0)))
-                                  .append(k.substring(1))
-                                  .append(" ");
+                                sb.append(Character.toUpperCase(k.charAt(0))).append(k.substring(1)).append(" ");
                             }
                         }
-                        String menuRapi = sb.toString().trim();
                         
-                        System.out.println(nomor + ". " + menuRapi);
-                        listMenuLayar.add(menuRapi); 
+                        System.out.println(nomor + ". " + sb.toString().trim());
+                        listMenuLayar.add(r); 
                         nomor++;
                     }
                     
                     System.out.println("-------------------------");
-                    System.out.print("Pilih nomor menu untuk melihat resep detail (Ketik 0 untuk kembali): ");
+                    System.out.print("Pilih nomor menu untuk mengekstrak objek resep (Ketik 0 untuk kembali): ");
                     
                     try {
                         int pilihanNomor = Integer.parseInt(scanner.nextLine());
-                        
                         if (pilihanNomor > 0 && pilihanNomor <= listMenuLayar.size()) {
-                            String namaMenuTerpilih = listMenuLayar.get(pilihanNomor - 1);
-                            String detailResep = DataResep.getDetail(namaMenuTerpilih);
-                            
-                            System.out.println("\n" + detailResep + "\n");
-                        } else {
-                            System.out.println("\nKembali ke menu utama...");
+                            Resep resepTerpilih = listMenuLayar.get(pilihanNomor - 1);
+                            System.out.println();
+                            resepTerpilih.tampilkanResepDetail(); 
                         }
                     } catch (Exception e) {
-                        System.out.println("\nInput harus berupa angka yang valid! Kembali ke menu utama...");
+                        System.out.println("\nInput tidak valid!");
                     }
-                    
                 } else {
-                    System.out.println("Maaf, tidak ada resep dengan kata kunci '" + kataKunci + "' di database.");
+                    System.out.println("Data tidak ditemukan di cabang node.");
                 }
-                System.out.println("=========================");
                 
             } else if (pilihan.equals("2")) {
-                System.out.println("\nTerima kasih telah menggunakan Buku Resep Digital! Selamat memasak.");
+                System.out.println("\n=== VISUALISASI STRUKTUR POHON TRIE TREE DI MEMORI RAM ===");
+                bukuResep.cetakStrukturTrie();
+                System.out.println("==========================================================");
+                
+            } else if (pilihan.equals("3")) {
+                System.out.println("\nProgram dihentikan. Terima kasih!");
                 break;
-            } else {
-                System.out.println("\nPilihan tidak valid, silakan coba lagi.");
             }
         }
-        
         scanner.close();
     }
 }
