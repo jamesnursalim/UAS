@@ -20,13 +20,13 @@ public class Main {
             bukuResep.insert(daftarResep.get(i)); 
         }
         
-        System.out.println("Berhasil memuat " + daftarResep.size() + " Objek Resep ke dalam Node Berakar!");
+        System.out.println("Berhasil memuat " + daftarResep.size() + " Objek Resep ke dalam Node !");
         System.out.println("========================================");
         
         while (true) {
-            System.out.println("\n--- MENU BUKU RESEP DIGITAL COMPLEX ---");
+            System.out.println("\n--- MENU BUKU RESEP DIGITAL ---");
             System.out.println("1. Lihat Kategori & Cari Detail Resep");
-            System.out.println("2. Lihat Cetak Struktur Pohon (Trie Tree) di Memori");
+            System.out.println("2. Lihat Struktur Pohon (Trie Tree)");
             System.out.println("3. Keluar dari Program");
             System.out.print("Pilih menu (1/2/3): ");
             
@@ -84,7 +84,7 @@ public class Main {
                 }
                 
             } else if (pilihan.equals("2")) {
-                System.out.println("\n=== VISUALISASI STRUKTUR POHON TRIE TREE DI MEMORI RAM ===");
+                System.out.println("\n=== VISUALISASI STRUKTUR POHON TRIE TREE ===");
                 bukuResep.cetakStrukturTrie();
                 System.out.println("==========================================================");
                 
